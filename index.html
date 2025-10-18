@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lonasctech City — LCX Registration (Offline + EmailJS)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    /* Responsive, clean styles */
+    :root{
+      --brand:#0f5b82;
+      --muted:#6b7280;
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --success:#0b8a4e;
+      --danger:#c0262a;
+      --accent:#0b7a9a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);color:#0b1220}
+    .wrap{max-width:1100px;margin:18px auto;padding:16px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    header h1{margin:0;font-size:18px;color:var(--brand)}
+    .sub{font-size:13px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:16px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(12,24,40,0.06)}
+    label{display:block;margin-bottom:8px;font-size:13px;color:var(--muted)}
+    input[type="text"], input[type="email"], input[type="tel"], select{width:100%;padding:10px;border-radius:8px;border:1px solid #e7eef6;background:#fff;font-size:14px}
+    button{background:var(--brand);color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+    .result{padding:10px;background:#f0f9ff;border-radius:8px;margin-top:10px}
+    .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .full{grid-column:1 / -1}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:18px;font-size:13px;color:var(--muted);text-align:center}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid #f2f5f8;font-size:13px}
+    .id-preview{font-family:monospace;background:#f3f6fb;padding:6px;border-radius:6px;display:inline-block}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .linklike{background:transparent;border:0;color:var(--accent);cursor:pointer;padding:0;font-size:13px}
+    /* responsive */
+    @media (max-width:920px){
+      .grid{grid-template-columns:1fr; }
+      .card{padding:12px}
+      header{flex-direction:column;align-items:flex-start;gap:6px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Lonasctech City — LCX Registration</h1>
+        <div class="sub">Register new <strong>Spalcx</strong> — gets a unique LCX ID. Data stored locally; CSV auto-download on registration.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="openAdminBtn" class="linklike">Open Admin</button>
+        <button id="helpBtn" class="linklike">Help</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Registration column -->
+      <section class="card">
+        <h3>Register new Spalcx</h3>
+        <p class="muted">Fill the form. Phone and full name are required.</p>
+
+        <form id="regForm" autocomplete="off">
+          <div class="cols">
+            <div>
+              <label>Full name<input id="name" name="name" type="text" required placeholder="Full name"></label>
+            </div>
+            <div>
+              <label>Email<input id="email" name="email" type="email" required placeholder="email@example.com"></label>
+            </div>
+
+            <div>
+              <label>Phone (required)<input id="phone" name="phone" type="tel" required placeholder="+2348012345678"></label>
+            </div>
+            <div>
+              <label>Country<input id="country" name="country" type="text" required placeholder="Nigeria"></label>
+            </div>
+
+            <div>
+              <label>Region code<input id="region" name="region" type="text" required placeholder="AF"></label>
+            </div>
+            <div>
+              <label>Year<input id="year" name="year" type="text" required readonly></label>
+            </div>
+
+            <div>
+              <label>Gender
+                <select id="gender" name="gender">
+                  <option value="">Prefer not to say</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Other</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="full">
+              <label class="checkbox"><input id="agree" name="agree" type="checkbox" required> I confirm I am a real human and agree to Lonasctech Terms.</label>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="submit">Register & Get LCX ID</button>
+            <button id="downloadCsvBtn" type="button" style="background:var(--accent)">Download CSV</button>
+            <button id="exportBadgeAll" type="button" style="background:#6a5acd">Download All Badges</button>
+          </div>
+
+          <div id="regResult" class="result" style="display:none"></div>
+        </form>
+
+        <div style="margin-top:12px" class="small">
+          <strong>Note:</strong> This is a privacy-first prototype. Registrations are saved locally in your browser (localStorage). When hosted, EmailJS will send emails automatically — configure credentials as instructed in the code comments.
+        </div>
+      </section>
+
+      <!-- Right column -->
+      <aside>
+        <div class="card" style="margin-bottom:12px">
+          <h4>Check LCX ID</h4>
+          <p class="muted">Type an ID to check if it's registered.</p>
+          <div style="display:flex;gap:8px">
+            <input id="checkInput" type="text" placeholder="LCX-AF-25-00001" />
+            <button id="checkBtn">Check</button>
+          </div>
+          <div id="checkResult" class="result" style="display:none"></div>
+        </div>
+
+        <div class="card" id="recentCard">
+          <h4>Recent</h4>
+          <div id="recentList" class="small muted">No registrations yet</div>
+          <div style="margin-top:10px" class="actions">
+            <button id="showAll" style="background:var(--accent)">Show All</button>
+            <button id="clearAll" style="background:var(--danger)">Clear Local</button>
+          </div>
+        </div>
+
+        <!-- Admin placeholder (hidden) -->
+        <div id="adminCardWrapper" style="display:none">
+          <div class="card" id="adminCard">
+            <h4>Admin Panel</h4>
+            <p class="muted">You are in admin session. Use responsibly.</p>
+            <div style="margin-top:8px" class="actions">
+              <button id="exportCsv" style="background:var(--success)">Export CSV</button>
+              <button id="downloadAllBadges" style="background:#6a5acd">Download All Badges</button>
+            </div>
+            <div id="adminTableWrapper" style="margin-top:12px;max-height:290px;overflow:auto">
+              <table id="adminTable"><thead><tr><th>#</th><th>LCX</th><th>Name</th><th>Email</th><th>Phone</th><th>Region</th><th>Country</th><th>Gender</th><th>Created</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div style="margin-top:10px">
+              <button id="closeAdmin" style="background:#e35d5d">Close Admin</button>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <div id="tableCard" class="card" style="display:none; margin-top:16px">
+      <h3>All Registrations</h3>
+      <div style="overflow:auto;max-height:360px">
+        <table id="regTable"><thead><tr><th>#</th><th>LCX ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Region</th><th>Country</th><th>Gender</th><th>Created</th><th>Actions</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <footer>
+      <div class="small muted">Prototype • LCX ID generation per Lonasctech City blueprint. Data stored locally. EmailJS optional for hosted mode.</div>
+    </footer>
+  </div>
+
+<script>
+/* ======================
+  LCX Offline + EmailJS-ready
+  - Admin unlock code: "025lcxid"
+  - Phone required
+  - CSV auto-download on each registration
+  - Store data in localStorage under key 'lcx_registrations_v2'
+  - EmailJS placeholders included — configure before hosting
+====================== */
+
+/* ====== CONFIG ====== */
+const storageKey = "lcx_registrations_v2";
+const seqKey = "lcx_last_seq_v2";
+const adminCode = "025lcxid";
+const anthonyEmail = "anthony.udem@lonasctech.com";
+
+/* EmailJS config - set these values after creating EmailJS account & template
+   1) Sign up at https://www.emailjs.com (free)
+   2) Create Email Service (e.g., Gmail) and note service ID
+   3) Create an email template with variables: to_email, subject, body_html
+   4) Note your user ID (public key) and template ID
+   5) Paste them below.
+*/
+const EMAILJS_USER_ID = "";       // <-- paste your EmailJS user ID (public key) here
+const EMAILJS_SERVICE_ID = "";    // <-- paste your EmailJS service ID here
+const EMAILJS_TEMPLATE_ID = "";   // <-- paste your EmailJS template ID here
+
+/* ====== Utilities ====== */
+function loadRegistrations(){ const raw = localStorage.getItem(storageKey); return raw ? JSON.parse(raw) : []; }
+function saveRegistrations(arr){ localStorage.setItem(storageKey, JSON.stringify(arr)); }
+function getLastSeq(){ const v = localStorage.getItem(seqKey); return v ? parseInt(v,10) : 0; }
+function setLastSeq(n){ localStorage.setItem(seqKey, String(n)); }
+
+/* number->letters converter: 0->A, 25->Z, 26->AA */
+function indexToLetters(idx){
+  if(idx < 0) return "";
+  let letters = "";
+  while(true){
+    letters = String.fromCharCode(65 + (idx % 26)) + letters;
+    idx = Math.floor(idx / 26) - 1;
+    if(idx < 0) break;
+  }
+  return letters;
+}
+
+/* convert global 1-based position n -> display seq per your rules */
+function numberToDisplaySeq(n){
+  const baseCap = 99999;
+  if(n <= baseCap) return String(n).padStart(5,"0");
+  const rem = n - baseCap - 1;
+  const blockCap = 100000;
+  const blockIndex = Math.floor(rem / blockCap);
+  const posInBlock = rem % blockCap;
+  const letters = indexToLetters(blockIndex);
+  return `${letters}-${String(posInBlock).padStart(5,"0")}`;
+}
+
+function formatPublicLCX(region, year, n){
+  const seq = numberToDisplaySeq(n);
+  return `LCX-${region}-${year}-${seq}`;
+}
+
+function getNextGlobalSeq(){
+  const last = getLastSeq();
+  const next = last + 1;
+  setLastSeq(next);
+  return next;
+}
+
+/* map simple country to region if user leaves region blank */
+function mapCountryToRegion(country){
+  if(!country) return "AF";
+  const c = country.trim().toLowerCase();
+  const europe = ["uk","united kingdom","germany","france","spain","italy","netherlands"];
+  const asia = ["china","india","japan","korea","south korea","singapore","indonesia"];
+  const north = ["united states","usa","us","canada","mexico"];
+  const south = ["brazil","argentina","colombia","peru","chile"];
+  const oce = ["australia","new zealand"];
+  if(europe.includes(c)) return "EU";
+  if(asia.includes(c)) return "AS";
+  if(north.includes(c)) return "NA";
+  if(south.includes(c)) return "SA";
+  if(oce.includes(c)) return "OC";
+  return "AF";
+}
+
+/* CSV helpers */
+function arrayToCSV(rows, headers){
+  const esc = (s) => {
+    if(s === undefined || s === null) return '';
+    const t = String(s).replace(/\r\n/g,' ').replace(/\n/g,' ');
+    if(t.includes(',') || t.includes('"') || t.includes('\n')) {
+      return `"${t.replace(/"/g,'""')}"`;
+    }
+    return t;
+  };
+  const h = headers.join(",") + "\n";
+  const body = rows.map(r => headers.map(k => esc(r[k])).join(",")).join("\n");
+  return h + body;
+}
+function downloadBlob(filename, content, mime="text/csv"){
+  const blob = new Blob([content], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 5000);
+}
+
+/* badge generation (canvas) */
+function generateBadgeDataURL(name, lcx, region){
+  const W = 1000, H = 600;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  // background
+  ctx.fillStyle = "#0f4f78";
+  ctx.fillRect(0,0,W,H);
+  // title
+  ctx.fillStyle = "#fff"; ctx.font = "26px sans-serif";
+  ctx.fillText("LONASCTECH CITY EXPERIENCE", 36, 60);
+  // name and id
+  ctx.font = "36px sans-serif"; ctx.fillText(`Name: ${name}`, 36, 180);
+  ctx.fillText(`LCX ID: ${lcx}`, 36, 250);
+  ctx.font = "18px sans-serif"; ctx.fillStyle = "#dfeffb";
+  ctx.fillText(`Region: ${region}`, 36, 310);
+  ctx.font = "20px sans-serif"; ctx.fillStyle = "#bfe7ff";
+  ctx.fillText("Spalcx — Your registered space in LCX", 36, 360);
+  ctx.font = "16px sans-serif"; ctx.fillStyle = "#cfe9ff";
+  ctx.fillText("Light Beyond Space and Time — Lonasctech", 36, 520);
+  return canvas.toDataURL("image/png");
+}
+
+/* EmailJS send function (requires configuration) */
+function sendEmailViaEmailJS(toEmail, subject, bodyHtml, cb){
+  if(!EMAILJS_USER_ID || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID){
+    console.log("EmailJS not configured - skipping send");
+    if(cb) cb(false, "not_configured");
+    return;
+  }
+  // load emailjs client if not loaded
+  if(!window.emailjs){
+    console.log("Loading EmailJS SDK");
+    const s = document.createElement('script');
+    s.src = "https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js";
+    s.onload = ()=> {
+      window.emailjs.init(EMAILJS_USER_ID);
+      doSend();
+    };
+    document.head.appendChild(s);
+  } else {
+    doSend();
+  }
+
+  function doSend(){
+    const templateParams = {
+      to_email: toEmail,
+      subject: subject,
+      body_html: bodyHtml
+    };
+    window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+      .then(function(response) {
+         console.log('EmailJS success', response.status, response.text);
+         if(cb) cb(true, response);
+      }, function(err) {
+         console.error('EmailJS error', err);
+         if(cb) cb(false, err);
+      });
+  }
+}
+
+/* ===================================================================================
+   UI wiring
+   =================================================================================== */
+document.addEventListener("DOMContentLoaded", ()=> {
+  const regForm = document.getElementById("regForm");
+  const yearInput = document.getElementById("year");
+  yearInput.value = new Date().getFullYear().toString().slice(-2);
+
+  const recentList = document.getElementById("recentList");
+  const regResult = document.getElementById("regResult");
+  const checkBtn = document.getElementById("checkBtn");
+  const checkInput = document.getElementById("checkInput");
+  const checkResult = document.getElementById("checkResult");
+  const downloadCsvBtn = document.getElementById("downloadCsvBtn");
+  const exportCsvBtn = document.getElementById("exportCsv");
+  const showAllBtn = document.getElementById("showAll");
+  const tableCard = document.getElementById("tableCard");
+  const regTableBody = document.querySelector("#regTable tbody");
+
+  const adminCardWrapper = document.getElementById("adminCardWrapper");
+  const adminTableBody = document.querySelector("#adminTable tbody");
+  const openAdminBtn = document.getElementById("openAdminBtn");
+  const closeAdminBtn = document.getElementById("closeAdmin");
+  const exportCsvAdmin = document.getElementById("exportCsv");
+  const downloadAllBadges = document.getElementById("downloadAllBadges");
+  const clearAllBtn = document.getElementById("clearAll");
+  const showTableBtn = document.getElementById("showAll");
+  const downloadBadgeAll = document.getElementById("exportBadgeAll") || document.getElementById("downloadAllBadges");
+
+  function refreshRecent(){
+    const regs = loadRegistrations();
+    if(regs.length === 0) recentList.textContent = "No registrations yet";
+    else {
+      recentList.innerHTML = regs.slice(-6).reverse().map(r=>`<div><strong class="id-preview">${r.public_lcx}</strong> – ${escapeHtml(r.name)} <span class="small">(${escapeHtml(r.email)})</span></div>`).join("");
+    }
+  }
+
+  function refreshTable(){
+    const regs = loadRegistrations();
+    regTableBody.innerHTML = "";
+    regs.forEach((r, idx)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${idx+1}</td><td><code>${r.public_lcx}</code></td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.phone)}</td><td>${r.region}</td><td>${escapeHtml(r.country)}</td><td>${escapeHtml(r.gender||"")}</td><td>${new Date(r.created_at).toLocaleString()}</td>
+      <td><button class="badgeBtn" data-idx="${idx}">Badge</button></td>`;
+      regTableBody.appendChild(tr);
+    });
+    // badge buttons
+    document.querySelectorAll(".badgeBtn").forEach(b=>{
+      b.addEventListener("click", (ev)=>{
+        const idx = parseInt(ev.currentTarget.dataset.idx,10);
+        const regs = loadRegistrations();
+        const rec = regs[idx];
+        if(!rec) return alert("Not found");
+        const dataUrl = generateBadgeDataURL(rec.name, rec.public_lcx, rec.region);
+        const a = document.createElement("a"); a.href = dataUrl; a.download = `${rec.public_lcx}_badge.png`; document.body.appendChild(a); a.click(); a.remove();
+      });
+    });
+  }
+
+  function refreshAdmin(){
+    const regs = loadRegistrations();
+    adminTableBody.innerHTML = "";
+    regs.forEach((r, idx)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${idx+1}</td><td><code>${r.public_lcx}</code></td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.phone)}</td><td>${r.region}</td><td>${escapeHtml(r.country)}</td><td>${escapeHtml(r.gender||"")}</td><td>${new Date(r.created_at).toLocaleString()}</td>`;
+      adminTableBody.appendChild(tr);
+    });
+  }
+
+  refreshRecent();
+
+  regForm.addEventListener("submit", (ev)=>{
+    ev.preventDefault();
+    regResult.style.display = "block";
+    regResult.textContent = "Processing registration...";
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const phone = document.getElementById("phone").value.trim();
+    const country = document.getElementById("country").value.trim();
+    let region = document.getElementById("region").value.trim().toUpperCase();
+    const year = document.getElementById("year").value.trim();
+    const gender = document.getElementById("gender").value;
+
+    if(!name || !email || !phone || !country || !region){
+      regResult.innerHTML = `<span style="color:${getComputedStyle(document.documentElement).getPropertyValue('--danger')}">Please fill all required fields.</span>`;
+      return;
+    }
+
+    if(!region) region = mapCountryToRegion(country);
+
+    // duplicate checks
+    const regs = loadRegistrations();
+    if(regs.some(r => r.email === email)){
+      regResult.innerHTML = `<span style="color:${getComputedStyle(document.documentElement).getPropertyValue('--danger')}">Email already registered.</span>`;
+      return;
+    }
+    if(regs.some(r => r.phone === phone)){
+      regResult.innerHTML = `<span style="color:${getComputedStyle(document.documentElement).getPropertyValue('--danger')}">Phone already registered.</span>`;
+      return;
+    }
+
+    // generate LCX
+    const seqNum = getNextGlobalSeq();
+    const public_lcx = formatPublicLCX(region, year, seqNum);
+
+    const rec = {
+      public_lcx,
+      seq_num: seqNum,
+      region,
+      year,
+      name,
+      email,
+      phone,
+      country,
+      gender,
+      created_at: new Date().toISOString()
+    };
+    regs.push(rec);
+    saveRegistrations(regs);
+
+    // auto-download CSV after registration
+    const headers = ["public_lcx","seq_num","region","year","name","email","phone","country","gender","created_at"];
+    const csv = arrayToCSV(regs, headers);
+    downloadBlob(`lcx_registrations_${new Date().toISOString().slice(0,10)}.csv`, csv, "text/csv");
+
+    // create badge and provide download + email links
+    const dataUrl = generateBadgeDataURL(name, public_lcx, region);
+    regResult.innerHTML = `<div><strong style="color:var(--success)">Success!</strong> Your LCX ID is <span class="id-preview">${public_lcx}</span></div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button id="downloadBadgeBtn">Download Badge PNG</button>
+        <button id="mailtoBtn">Open Email Client</button>
+        <button id="sendEmailBtn">Send Email (EmailJS)</button>
+      </div>`;
+
+    document.getElementById("downloadBadgeBtn").addEventListener("click", ()=>{
+      const a = document.createElement("a"); a.href = dataUrl; a.download = `${public_lcx}_badge.png`; document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    document.getElementById("mailtoBtn").addEventListener("click", ()=>{
+      const subject = encodeURIComponent("Welcome to Lonasctech City — (Your LCX ID)");
+      const body = encodeURIComponent(`Dear ${name},\n\nCongratulations🎊, your registration in the Lonasctech City Experience (LCX) is complete! You are now officially a Spalcx, a citizen of light within the Lonasctech universe.\n\nYour LCX ID: ${public_lcx}\n\nThis ID represents your unique space in the city, your identity, your voice, and your place in a growing digital civilization.\n\nAs a Spalcx, you now belong to a network of global thinkers, innovators, and dreamers dedicated to building a world that unites sustainability, intelligence, and humanity. Your LCX ID is your badge of trust, your access to Lonasctech opportunities, programs, and experiences that bring technology closer to human good.\n\nKeep your ID secure, and wear it with pride. It is more than a number — it is your light beyond space and time.\n\nWelcome home, Spalcx.\nWelcome to Lonasctech City.\n\nBest Regards,\nLonasctech Technology\nsupport@lonasctech.com`);
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    });
+
+    document.getElementById("sendEmailBtn").addEventListener("click", ()=>{
+      // prepare email body HTML
+      const subject = "Welcome to Lonasctech City — (Your LCX ID)";
+      const bodyHtml = `<p>Dear ${escapeHtml(name)},</p>
+        <p>Congratulations🎊, your registration in the <strong>Lonasctech City Experience (LCX)</strong> is complete! You are now officially a <strong>Spalcx</strong>, a citizen of light within the Lonasctech universe.</p>
+        <p><strong>Your LCX ID:</strong> ${public_lcx}</p>
+        <p>This ID represents your unique space in the city, your identity, your voice, and your place in a growing digital civilization.</p>
+        <p>As a Spalcx, you now belong to a network of global thinkers, innovators, and dreamers dedicated to building a world that unites sustainability, intelligence, and humanity. Your LCX ID is your badge of trust, your access to Lonasctech opportunities, programs, and experiences that bring technology closer to human good.</p>
+        <p>Keep your ID secure, and wear it with pride. It is more than a number — it is your light beyond space and time.</p>
+        <p>Welcome home, Spalcx.<br>Welcome to Lonasctech City.</p>
+        <p>Best Regards,<br><strong>Lonasctech Technology</strong><br>support@lonasctech.com</p>`;
+      // send to registrant
+      sendEmailViaEmailJS(email, subject, bodyHtml, (ok, info)=>{
+        if(ok) {
+          alert("Email to registrant queued/sent (EmailJS).");
+        } else {
+          alert("EmailJS send failed or not configured. You can use the mailto option.");
+        }
+      });
+      // send a copy to anthony
+      sendEmailViaEmailJS(anthonyEmail, subject, `<strong>Copy of registration:</strong><br>${bodyHtml}`, ()=>{});
+    });
+
+    // update UI and lists
+    refreshRecent();
+    refreshTable();
+    refreshAdmin();
+    regForm.reset();
+    yearInput.value = new Date().getFullYear().toString().slice(-2);
+  }); // end submit
+
+  // check ID
+  checkBtn.addEventListener("click", ()=>{
+    const q = checkInput.value.trim().toUpperCase();
+    checkResult.style.display = "block";
+    if(!q) { checkResult.innerHTML = `<span style="color:${getComputedStyle(document.documentElement).getPropertyValue('--danger')}">Enter an LCX ID</span>`; return; }
+    const regs = loadRegistrations();
+    const found = regs.find(r=>r.public_lcx.toUpperCase() === q);
+    if(found) checkResult.innerHTML = `<span style="color:var(--success)">${q} is registered — ${escapeHtml(found.name)} (${escapeHtml(found.email)})</span>`;
+    else checkResult.innerHTML = `<span style="color:var(--accent)">${q} is NOT registered</span>`;
+  });
+
+  // download CSV button (manual)
+  document.getElementById("downloadCsvBtn").addEventListener("click", ()=>{
+    const regs = loadRegistrations();
+    if(regs.length === 0) return alert("No registrations yet.");
+    const headers = ["public_lcx","seq_num","region","year","name","email","phone","country","gender","created_at"];
+    const csv = arrayToCSV(regs, headers);
+    downloadBlob(`lcx_registrations_${new Date().toISOString().slice(0,10)}.csv`, csv, "text/csv");
+  });
+
+  // show/hide table
+  showAllBtn.addEventListener("click", ()=>{
+    const tableCard = document.getElementById("tableCard");
+    tableCard.style.display = tableCard.style.display === "none" ? "block" : "none";
+    refreshTable();
+  });
+
+  // clear all local
+  clearAllBtn.addEventListener("click", ()=>{
+    if(!confirm("Are you sure? This will erase all local registrations.")) return;
+    localStorage.removeItem(storageKey);
+    localStorage.removeItem(seqKey);
+    refreshRecent();
+    refreshTable();
+    refreshAdmin();
+    alert("Local registrations cleared.");
+  });
+
+  // Admin unlock
+  openAdminBtn.addEventListener("click", ()=>{
+    const code = prompt("Enter admin access code:");
+    if(code === adminCode){
+      adminCardWrapper.style.display = "block";
+      refreshAdmin();
+      window.scrollTo({top:0,behavior:"smooth"});
+    } else {
+      alert("Invalid code.");
+    }
+  });
+  // close admin
+  closeAdminBtn.addEventListener("click", ()=>{
+    adminCardWrapper.style.display = "none";
+  });
+
+  // admin export CSV
+  exportCsvAdmin.addEventListener("click", ()=>{
+    const regs = loadRegistrations();
+    const headers = ["public_lcx","seq_num","region","year","name","email","phone","country","gender","created_at"];
+    const csv = arrayToCSV(regs, headers);
+    downloadBlob(`lcx_registrations_${new Date().toISOString().slice(0,10)}.csv`, csv, "text/csv");
+  });
+
+  // download all badges (admin)
+  document.getElementById("downloadAllBadges")?.addEventListener("click", ()=>{
+    const regs = loadRegistrations();
+    if(regs.length === 0) return alert("No registrations");
+    regs.forEach((rec, i)=>{
+      const dataUrl = generateBadgeDataURL(rec.name, rec.public_lcx, rec.region);
+      const a = document.createElement("a"); a.href = dataUrl; a.download = `${rec.public_lcx}_badge.png`; document.body.appendChild(a);
+      setTimeout(()=>{ a.click(); a.remove(); }, i*200);
+    });
+  });
+
+  // initial refresh
+  refreshTable();
+  refreshAdmin();
+  refreshRecent();
+}); // DOMContentLoaded
+
+/* ===== helper funcs ===== */
+function arrayToCSV(rows, headers){
+  const esc = (s) => {
+    if(s === undefined || s === null) return '';
+    const t = String(s).replace(/\r\n/g,' ').replace(/\n/g,' ');
+    if(t.includes(',') || t.includes('"') || t.includes('\n')) {
+      return `"${t.replace(/"/g,'""')}"`;
+    }
+    return t;
+  };
+  const h = headers.join(",") + "\n";
+  const body = rows.map(r => headers.map(k => esc(r[k])).join(",")).join("\n");
+  return h + body;
+}
+function escapeHtml(s){ if(!s) return ""; return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function downloadBlob(filename, content, mime="text/csv"){ const blob = new Blob([content], {type: mime}); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000); }
+
+</script>
+
+</body>
+</html>
